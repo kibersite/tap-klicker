@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кликер-игра</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ff9a00, #ff0066);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        
+        .clicker-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stats-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .click-btn {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ff9a00, #ff0066);
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px 0;
+            box-shadow: 0 10px 20px rgba(255, 0, 102, 0.3);
+            transition: all 0.1s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .click-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 5px 10px rgba(255, 0, 102, 0.2);
+        }
+        
+        .click-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 1%, transparent 1%);
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+            transition: transform 0.3s, opacity 0.3s;
+        }
+        
+        .click-btn.clicked::after {
+            transform: translate(-50%, -50%) scale(10);
+            opacity: 0.4;
+        }
+        
+        .score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 15px 0;
+            color: #ffcc00;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .score-per-sec {
+            font-size: 1.2rem;
+            color: #4cd964;
+            margin-bottom: 20px;
+        }
+        
+        .upgrades-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #5d9cec;
+            border-bottom: 2px solid #5d9cec;
+            padding-bottom: 5px;
+        }
+        
+        .upgrade {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+        
+        .upgrade:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        .upgrade-info {
+            flex: 1;
+        }
+        
+        .upgrade-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .upgrade-description {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-top: 5px;
+        }
+        
+        .upgrade-cost {
+            font-weight: bold;
+            color: #ffcc00;
+            font-size: 1.2rem;
+            margin-left: 15px;
+        }
+        
+        .buy-btn {
+            background: linear-gradient(90deg, #4cd964, #2ecc71);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 15px;
+            transition: all 0.2s;
+        }
+        
+        .buy-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .buy-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+        
+        .upgrade-owned {
+            color: #4cd964;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .achievements {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .achievement {
+            background-color: rgba(255, 215, 0, 0.1);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+        
+        .achievement.unlocked {
+            opacity: 1;
+            background-color: rgba(255, 215, 0, 0.2);
+        }
+        
+        .achievement-icon {
+            font-size: 1.8rem;
+            margin-right: 15px;
+        }
+        
+        .achievement-text {
+            font-size: 0.9rem;
+        }
+        
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #777;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .click-btn {
+                width: 180px;
+                height: 180px;
+                font-size: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <header>
+            <h1>Кликер-игра</h1>
+            <p class="subtitle">Кликай по кнопке, зарабатывай очки, покупай улучшения!</p>
+        </header>
+        
+        <div class="game-area">
+            <section class="clicker-section">
+                <h2>Кликай!</h2>
+                <div class="score" id="score">0</div>
+                <div class="score-per-sec">Очков в секунду: <span id="scorePerSec">0</span></div>
+                <button class="click-btn" id="clickBtn">КЛИКАЙ!</button>
+                <p>Кликай на кнопку, чтобы зарабатывать очки</p>
+            </section>
+            
+            <section class="stats-section">
+                <h2>Улучшения</h2>
+                <p class="upgrades-title">Увеличь свою мощь!</p>
+                <div id="upgradesContainer">
+                    <!-- Улучшения будут добавлены через JavaScript -->
+                </div>
+                
+                <div class="achievements">
+                    <h3>Достижения</h3>
+                    <div id="achievementsContainer">
+                        <!-- Достижения будут добавлены через JavaScript -->
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p>Кликер-игра &copy; 2023 | Создано с использованием HTML, CSS и JavaScript</p>
+            <p>Для достижения успеха нужно кликать и покупать улучшения!</p>
+        </footer>
+    </div>
+
+    <script>
+        // Основные переменные игры
+        let score = 0;
+        let scorePerClick = 1;
+        let scorePerSec = 0;
+        let upgrades = [];
+        let achievements = [];
+        
+        // Элементы DOM
+        const scoreElement = document.getElementById('score');
+        const scorePerSecElement = document.getElementById('scorePerSec');
+        const clickBtn = document.getElementById('clickBtn');
+        const upgradesContainer = document.getElementById('upgradesContainer');
+        const achievementsContainer = document.getElementById('achievementsContainer');
+        const particlesContainer = document.getElementById('particles');
+        
+        // Инициализация улучшений
+        function initUpgrades() {
+            upgrades = [
+                {
+                    id: 1,
+                    name: "Усиленный клик",
+                    description: "Увеличивает клик на +1",
+                    baseCost: 10,
+                    cost: 10,
+                    owned: 0,
+                    multiplier: 1,
+                    type: "click"
+                },
+                {
+                    id: 2,
+                    name: "Супер клик",
+                    description: "Увеличивает клик на +5",
+                    baseCost: 50,
+                    cost: 50,
+                    owned: 0,
+                    multiplier: 5,
+                    type: "click"
+                },
+                {
+                    id: 3,
+                    name: "Автокликер",
+                    description: "Автоматически кликает 1 раз в секунду",
+                    baseCost: 100,
+                    cost: 100,
+                    owned: 0,
+                    multiplier: 1,
+                    type: "auto"
+                },
+                {
+                    id: 4,
+                    name: "Мега автокликер",
+                    description: "Автоматически кликает 5 раз в секунду",
+                    baseCost: 500,
+                    cost: 500,
+                    owned: 0,
+                    multiplier: 5,
+                    type: "auto"
+                },
+                {
+                    id: 5,
+                    name: "Кликер-завод",
+                    description: "Автоматически кликает 10 раз в секунду",
+                    baseCost: 2000,
+                    cost: 2000,
+                    owned: 0,
+                    multiplier: 10,
+                    type: "auto"
+                },
+                {
+                    id: 6,
+                    name: "Буст кликов",
+                    description: "Увеличивает все клики на 20%",
+                    baseCost: 1000,
+                    cost: 1000,
+                    owned: 0,
+                    multiplier: 1.2,
+                    type: "multiplier"
+                },
+                {
+                    id: 7,
+                    name: "Супер буст",
+                    description: "Увеличивает все клики на 50%",
+                    baseCost: 5000,
+                    cost: 5000,
+                    owned: 0,
+                    multiplier: 1.5,
+                    type: "multiplier"
+                }
+            ];
+            
+            renderUpgrades();
+        }
+        
+        // Инициализация достижений
+        function initAchievements() {
+            achievements = [
+                {
+                    id: 1,
+                    name: "Первый клик",
+                    description: "Сделать первый клик",
+                    icon: "👆",
+                    unlocked: false,
+                    condition: () => score >= 1
+                },
+                {
+                    id: 2,
+                    name: "Начинающий кликер",
+                    description: "Заработать 100 очков",
+                    icon: "🥉",
+                    unlocked: false,
+                    condition: () => score >= 100
+                },
+                {
+                    id: 3,
+                    name: "Опытный кликер",
+                    description: "Заработать 1000 очков",
+                    icon: "🥈",
+                    unlocked: false,
+                    condition: () => score >= 1000
+                },
+                {
+                    id: 4,
+                    name: "Мастер кликов",
+                    description: "Заработать 10000 очков",
+                    icon: "🥇",
+                    unlocked: false,
+                    condition: () => score >= 10000
+                },
+                {
+                    id: 5,
+                    name: "Первый апгрейд",
+                    description: "Купить первое улучшение",
+                    icon: "🛠️",
+                    unlocked: false,
+                    condition: () => upgrades.some(upgrade => upgrade.owned > 0)
+                },
+                {
+                    id: 6,
+                    name: "Коллекционер",
+                    description: "Купить 5 улучшений",
+                    icon: "📈",
+                    unlocked: false,
+                    condition: () => upgrades.reduce((sum, upgrade) => sum + upgrade.owned, 0) >= 5
+                },
+                {
+                    id: 7,
+                    name: "Автоматизатор",
+                    description: "Иметь 10 очков в секунду",
+                    icon: "⚙️",
+                    unlocked: false,
+                    condition: () => scorePerSec >= 10
+                }
+            ];
+            
+            renderAchievements();
+        }
+        
+        // Отрисовка улучшений
+        function renderUpgrades() {
+            upgradesContainer.innerHTML = '';
+            
+            upgrades.forEach(upgrade => {
+                const upgradeElement = document.createElement('div');
+                upgradeElement.className = 'upgrade';
+                
+                const canAfford = score >= upgrade.cost;
+                
+                upgradeElement.innerHTML = `
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">${upgrade.name} <span class="upgrade-owned">${upgrade.owned > 0 ? `(${upgrade.owned})` : ''}</span></div>
+                        <div class="upgrade-description">${upgrade.description}</div>
+                    </div>
+                    <div class="upgrade-cost">${Math.floor(upgrade.cost)}</div>
+                    <button class="buy-btn" data-id="${upgrade.id}" ${canAfford ? '' : 'disabled'}>
+                        Купить
+                    </button>
+                `;
+                
+                upgradesContainer.appendChild(upgradeElement);
+            });
+            
+            // Добавляем обработчики событий для кнопок покупки
+            document.querySelectorAll('.buy-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const upgradeId = parseInt(this.getAttribute('data-id'));
+                    buyUpgrade(upgradeId);
+                });
+            });
+        }
+        
+        // Отрисовка достижений
+        function renderAchievements() {
+            achievementsContainer.innerHTML = '';
+            
+            achievements.forEach(achievement => {
+                const achievementElement = document.createElement('div');
+                achievementElement.className = `achievement ${achievement.unlocked ? 'unlocked' : ''}`;
+                
+                achievementElement.innerHTML = `
+                    <div class="achievement-icon">${achievement.icon}</div>
+                    <div class="achievement-text">
+                        <div><strong>${achievement.name}</strong></div>
+                        <div>${achievement.description}</div>
+                    </div>
+                `;
+                
+                achievementsContainer.appendChild(achievementElement);
+            });
+        }
+        
+        // Покупка улучшения
+        function buyUpgrade(id) {
+            const upgrade = upgrades.find(u => u.id === id);
+            
+            if (!upgrade || score < upgrade.cost) return;
+            
+            // Вычитаем стоимость
+            score -= upgrade.cost;
+            
+            // Применяем улучшение
+            upgrade.owned++;
+            
+            if (upgrade.type === "click") {
+                scorePerClick += upgrade.multiplier;
+            } else if (upgrade.type === "multiplier") {
+                scorePerClick *= upgrade.multiplier;
+            } else if (upgrade.type === "auto") {
+                scorePerSec += upgrade.multiplier;
+            }
+            
+            // Увеличиваем стоимость для следующей покупки
+            upgrade.cost = Math.floor(upgrade.baseCost * Math.pow(1.15, upgrade.owned));
+            
+            // Обновляем интерфейс
+            updateUI();
+            
+            // Воспроизводим звуковой эффект (виртуальный)
+            playSoundEffect();
+            
+            // Создаем частицы
+            createParticles(50);
+        }
+        
+        // Обработка клика
+        function handleClick() {
+            // Добавляем очки
+            score += scorePerClick;
+            
+            // Анимация кнопки
+            clickBtn.classList.add('clicked');
+            setTimeout(() => {
+                clickBtn.classList.remove('clicked');
+            }, 300);
+            
+            // Создаем частицы
+            createParticles(10);
+            
+            // Обновляем интерфейс
+            updateUI();
+            
+            // Проверяем достижения
+            checkAchievements();
+        }
+        
+        // Создание частиц для визуального эффекта
+        function createParticles(count) {
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'absolute';
+                particle.style.width = '8px';
+                particle.style.height = '8px';
+                particle.style.background = `hsl(${Math.random() * 60 + 300}, 100%, 60%)`;
+                particle.style.borderRadius = '50%';
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                particle.style.pointerEvents = 'none';
+                particle.style.opacity = '0.8';
+                
+                particlesContainer.appendChild(particle);
+                
+                // Анимация частицы
+                const animation = particle.animate([
+                    { transform: 'translate(0, 0) scale(1)', opacity: 0.8 },
+                    { transform: `translate(${Math.random() * 200 - 100}px, ${Math.random() * 200 - 100}px) scale(0)`, opacity: 0 }
+                ], {
+                    duration: 1000 + Math.random() * 1000,
+                    easing: 'cubic-bezier(0.1, 0.8, 0.2, 1)'
+                });
+                
+                // Удаляем частицу после анимации
+                animation.onfinish = () => {
+                    particle.remove();
+                };
+            }
+        }
+        
+        // Воспроизведение звукового эффекта (виртуального)
+        function playSoundEffect() {
+            // В реальном приложении здесь был бы звуковой файл
+            // Для демонстрации просто вибрация (если поддерживается)
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+        }
+        
+        // Проверка достижений
+        function checkAchievements() {
+            let updated = false;
+            
+            achievements.forEach(achievement => {
+                if (!achievement.unlocked && achievement.condition()) {
+                    achievement.unlocked = true;
+                    updated = true;
+                    
+                    // Показываем уведомление о разблокировке
+                    showNotification(`Достижение разблокировано: ${achievement.name}`);
+                }
+            });
+            
+            if (updated) {
+                renderAchievements();
+            }
+        }
+        
+        // Показать уведомление
+        function showNotification(message) {
+            // Создаем элемент уведомления
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.background = 'linear-gradient(90deg, #ff9a00, #ff0066)';
+            notification.style.color = 'white';
+            notification.style.padding = '15px 20px';
+            notification.style.borderRadius = '10px';
+            notification.style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.3)';
+            notification.style.zIndex = '1000';
+            notification.style.fontWeight = 'bold';
+            notification.style.transform = 'translateX(150%)';
+            notification.style.transition = 'transform 0.3s';
+            
+            document.body.appendChild(notification);
+            
+            // Анимация появления
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 10);
+            
+            // Удаляем уведомление через 3 секунды
+            setTimeout(() => {
+                notification.style.transform = 'translateX(150%)';
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 3000);
+        }
+        
+        // Автоматическое добавление очков
+        function autoClick() {
+            score += scorePerSec;
+            updateUI();
+            checkAchievements();
+        }
+        
+        // Обновление интерфейса
+        function updateUI() {
+            scoreElement.textContent = Math.floor(score);
+            scorePerSecElement.textContent = scorePerSec;
+            
+            // Обновляем кнопки улучшений (активные/неактивные)
+            document.querySelectorAll('.buy-btn').forEach(button => {
+                const upgradeId = parseInt(button.getAttribute('data-id'));
+                const upgrade = upgrades.find(u => u.id === upgradeId);
+                
+                if (upgrade) {
+                    button.disabled = score < upgrade.cost;
+                }
+            });
+            
+            // Сохраняем прогресс
+            saveProgress();
+        }
+        
+        // Сохранение прогресса
+        function saveProgress() {
+            const progress = {
+                score,
+                scorePerClick,
+                scorePerSec,
+                upgrades
+            };
+            
+            localStorage.setItem('clickerGameProgress', JSON.stringify(progress));
+        }
+        
+        // Загрузка прогресса
+        function loadProgress() {
+            const savedProgress = localStorage.getItem('clickerGameProgress');
+            
+            if (savedProgress) {
+                const progress = JSON.parse(savedProgress);
+                
+                score = progress.score || 0;
+                scorePerClick = progress.scorePerClick || 1;
+                scorePerSec = progress.scorePerSec || 0;
+                
+                if (progress.upgrades) {
+                    upgrades = progress.upgrades;
+                }
+                
+                updateUI();
+                renderUpgrades();
+                checkAchievements();
+            }
+        }
+        
+        // Инициализация игры
+        function initGame() {
+            initUpgrades();
+            initAchievements();
+            loadProgress();
+            
+            // Обработчик клика по кнопке
+            clickBtn.addEventListener('click', handleClick);
+            
+            // Автокликер
+            setInterval(autoClick, 1000);
+            
+            // Обновляем интерфейс каждые 100 мс для плавности
+            setInterval(updateUI, 100);
+            
+            // Создаем фоновые частицы
+            setInterval(() => {
+                createParticles(2);
+            }, 3000);
+        }
+        
+        // Запуск игры при загрузке страницы
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
